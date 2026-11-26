@@ -42,6 +42,8 @@ $updater->setIgnoredRepos([
 
 $updater->setBaseDirectory(PROJECT_ROOT . '/');
 $updater->update();
+// for stupid idiots that don't understand PSR-4 loading
+\copy(__DIR__ . '/vendor/tinify/tinify/lib/Tinify.php', __DIR__ . '/Tinify/Tinify.php');
 $updater->copyDirectory(__DIR__ . '/vendor/php-debugbar/php-debugbar/resources', __DIR__ . '/DebugBar/resources');
 $updater->deleteNamespace('Symfony\Polyfill');
 $updater->deleteNamespace('HighlightUtilities');

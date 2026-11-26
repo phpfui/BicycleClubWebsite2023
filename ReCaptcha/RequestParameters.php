@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This is a PHP library that handles calling reCAPTCHA.
  *
  * BSD 3-Clause License
+ *
  * @copyright (c) 2019, Google Inc.
- * @link https://www.google.com/recaptcha
+ *
+ * @see https://www.google.com/recaptcha
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -38,34 +42,38 @@ namespace ReCaptcha;
 /**
  * Stores and formats the parameters for the request to the reCAPTCHA service.
  */
-class RequestParameters
+readonly class RequestParameters
 {
     /**
      * Initialise parameters.
      *
-     * @param string $secret The shared key between your site and reCAPTCHA
-     * @param string $response The user response token provided by reCAPTCHA, verifying the user on your site.
-     * @param ?string $remoteIp Remote user's IP address.
-     * @param ?string $version Version of this client library.
+     * @param string      $secret   site secret
+     * @param string      $response value from g-recaptcha-response form field
+     * @param null|string $remoteIp user's IP address
+     * @param null|string $version  version of this client library
      */
-    public function __construct(private string $secret, private string $response, private ?string $remoteIp = null, private ?string $version = null)
-    {
-    }
+    public function __construct(
+        #[\SensitiveParameter]
+        private string $secret,
+        private string $response,
+        private ?string $remoteIp = null,
+        private ?string $version = null,
+    ) {}
 
     /**
      * Array representation.
      *
-     * @return array Array formatted parameters.
+     * @return array<string, string> array formatted parameters
      */
     public function toArray(): array
     {
         $params = ['secret' => $this->secret, 'response' => $this->response];
 
-        if (!is_null($this->remoteIp)) {
+        if (null !== $this->remoteIp) {
             $params['remoteip'] = $this->remoteIp;
         }
 
-        if (!is_null($this->version)) {
+        if (null !== $this->version) {
             $params['version'] = $this->version;
         }
 
@@ -75,7 +83,7 @@ class RequestParameters
     /**
      * Query string representation for HTTP request.
      *
-     * @return string Query string formatted parameters.
+     * @return string query string formatted parameters
      */
     public function toQueryString(): string
     {

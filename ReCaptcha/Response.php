@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This is a PHP library that handles calling reCAPTCHA.
  *
  * BSD 3-Clause License
+ *
  * @copyright (c) 2019, Google Inc.
- * @link https://www.google.com/recaptcha
+ *
+ * @see https://www.google.com/recaptcha
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -38,49 +42,58 @@ namespace ReCaptcha;
 /**
  * The response returned from the service.
  */
-class Response
+readonly class Response implements \JsonSerializable
 {
+    /**
+     * Constructor.
+     *
+     * @param bool          $success        success or failure
+     * @param array<string> $errorCodes     error code strings
+     * @param string        $hostname       the hostname of the site where the reCAPTCHA was solved
+     * @param string        $challengeTs    timestamp of the challenge load (ISO format yyyy-MM-dd'T'HH:mm:ssZZ)
+     * @param string        $apkPackageName APK package name
+     * @param ?float        $score          score assigned to the request
+     * @param string        $action         action as specified by the page
+     */
+    public function __construct(
+        private bool $success,
+        private array $errorCodes = [],
+        private string $hostname = '',
+        private string $challengeTs = '',
+        private string $apkPackageName = '',
+        private ?float $score = null,
+        private string $action = '',
+    ) {}
+
     /**
      * Build the response from the expected JSON returned by the service.
      */
     public static function fromJson(string $json): Response
     {
-        $responseData = json_decode($json, true);
+        $responseData = json_decode($json, true, 16);
 
-        if (!$responseData) {
+        if (!is_array($responseData)) {
             return new Response(false, [ReCaptcha::E_INVALID_JSON]);
         }
 
-        $hostname = isset($responseData['hostname']) ? $responseData['hostname'] : '';
-        $challengeTs = isset($responseData['challenge_ts']) ? $responseData['challenge_ts'] : '';
-        $apkPackageName = isset($responseData['apk_package_name']) ? $responseData['apk_package_name'] : '';
-        $score = isset($responseData['score']) ? floatval($responseData['score']) : null;
-        $action = isset($responseData['action']) ? $responseData['action'] : '';
+        $hostname = isset($responseData['hostname']) && is_string($responseData['hostname']) ? $responseData['hostname'] : '';
+        $challengeTs = isset($responseData['challenge_ts']) && is_string($responseData['challenge_ts']) ? $responseData['challenge_ts'] : '';
+        $apkPackageName = isset($responseData['apk_package_name']) && is_string($responseData['apk_package_name']) ? $responseData['apk_package_name'] : '';
+        $rawScore = isset($responseData['score']) && is_numeric($responseData['score']) ? (float) $responseData['score'] : null;
+        $score = null !== $rawScore && is_finite($rawScore) ? $rawScore : null;
+        $action = isset($responseData['action']) && is_string($responseData['action']) ? $responseData['action'] : '';
 
-        if (isset($responseData['success']) && $responseData['success'] == true) {
+        if (isset($responseData['success']) && true === $responseData['success']) {
             return new Response(true, [], $hostname, $challengeTs, $apkPackageName, $score, $action);
         }
 
         if (isset($responseData['error-codes']) && is_array($responseData['error-codes'])) {
-            return new Response(false, $responseData['error-codes'], $hostname, $challengeTs, $apkPackageName, $score, $action);
+            $errorCodes = array_values(array_filter($responseData['error-codes'], 'is_string'));
+
+            return new Response(false, $errorCodes, $hostname, $challengeTs, $apkPackageName, $score, $action);
         }
 
         return new Response(false, [ReCaptcha::E_UNKNOWN_ERROR], $hostname, $challengeTs, $apkPackageName, $score, $action);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param boolean $success Success or failure
-     * @param string $hostname The hostname of the site where the reCAPTCHA was solved
-     * @param string $challengeTs Timestamp of the challenge load (ISO format yyyy-MM-dd'T'HH:mm:ssZZ)
-     * @param string $apkPackageName APK package name
-     * @param ?float $score Score assigned to the request
-     * @param string $action Action as specified by the page
-     * @param array $errorCodes Error code strings.
-     */
-    public function __construct(private bool $success, private array $errorCodes = [], private string $hostname = '', private string $challengeTs = '', private string $apkPackageName = '', private ?float $score = null, private string $action = '')
-    {
     }
 
     /**
@@ -93,10 +106,20 @@ class Response
 
     /**
      * Get error codes.
+     *
+     * @return array<string>
      */
     public function getErrorCodes(): array
     {
         return $this->errorCodes;
+    }
+
+    /**
+     * Check whether the response contains the given error code.
+     */
+    public function hasErrorCode(string $errorCode): bool
+    {
+        return in_array($errorCode, $this->errorCodes, true);
     }
 
     /**
@@ -108,7 +131,7 @@ class Response
     }
 
     /**
-     * Get challenge timestamp
+     * Get challenge timestamp.
      */
     public function getChallengeTs(): string
     {
@@ -116,7 +139,7 @@ class Response
     }
 
     /**
-     * Get APK package name
+     * Get APK package name.
      */
     public function getApkPackageName(): string
     {
@@ -124,7 +147,7 @@ class Response
     }
 
     /**
-     * Get score
+     * Get score.
      */
     public function getScore(): ?float
     {
@@ -132,13 +155,26 @@ class Response
     }
 
     /**
-     * Get action
+     * Get action.
      */
     public function getAction(): string
     {
         return $this->action;
     }
 
+    /**
+     * Array representation.
+     *
+     * @return array{
+     *     success: bool,
+     *     hostname: string,
+     *     challenge_ts: string,
+     *     apk_package_name: string,
+     *     score: null|float,
+     *     action: string,
+     *     error-codes: string[]
+     * }
+     */
     public function toArray(): array
     {
         return [
@@ -150,5 +186,23 @@ class Response
             'action' => $this->getAction(),
             'error-codes' => $this->getErrorCodes(),
         ];
+    }
+
+    /**
+     * Specify data which should be serialized to JSON.
+     *
+     * @return array{
+     *     success: bool,
+     *     hostname: string,
+     *     challenge_ts: string,
+     *     apk_package_name: string,
+     *     score: null|float,
+     *     action: string,
+     *     error-codes: string[]
+     * }
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 }

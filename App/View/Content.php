@@ -627,7 +627,7 @@ class Content extends \App\UI\ContentEditor
 			$link = new \PHPFUI\Link("/Content/view/{$storyId}/{$blog->blogId}", $story->headline, false);
 			$page['headline'] = $hidden . $link;
 			$trash = new \PHPFUI\FAIcon('far', 'trash-alt', '#');
-			$trash->addAttribute('onclick', $delete->execute([$rowId => $storyId]));
+			$trash->addAttribute('onclick', $delete->execute([$rowId => $storyId, 'blogId' => $blog->blogId]));
 			$page['delete'] = $trash;
 			$index = '[' . $story->storyId . ']';
 			$page['membersOnly'] = new \PHPFUI\Input\CheckBoxBoolean('membersOnly' . $index, value:$story->membersOnly);

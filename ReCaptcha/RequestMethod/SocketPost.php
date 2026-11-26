@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This is a PHP library that handles calling reCAPTCHA.
  *
  * BSD 3-Clause License
+ *
  * @copyright (c) 2019, Google Inc.
- * @link https://www.google.com/recaptcha
+ *
+ * @see https://www.google.com/recaptcha
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -41,25 +45,28 @@ use ReCaptcha\RequestParameters;
 
 /**
  * Sends a POST request to the reCAPTCHA service, but makes use of fsockopen()
- * instead of get_file_contents(). This is to account for people who may be on
- * servers where allow_url_open is disabled.
+ * instead of file_get_contents(). This is to account for people who may be on
+ * servers where allow_url_fopen is disabled.
  */
 class SocketPost implements RequestMethod
 {
+    private string $siteVerifyUrl;
+
     /**
-     * Only needed if you want to override the defaults
-     *
-     * @param \ReCaptcha\RequestMethod\Socket $socket optional socket, injectable for testing
-     * @param string $siteVerifyUrl URL for reCAPTCHA siteverify API
+     * Timeout (in seconds) for the socket connection and stream read.
      */
-    public function __construct(private ?Socket $socket = null, private ?string $siteVerifyUrl = null)
+    private int $timeout;
+
+    /**
+     * Only needed if you want to override the defaults.
+     *
+     * @param null|string $siteVerifyUrl URL for reCAPTCHA siteverify API
+     * @param int         $timeout       timeout in seconds for the request (defaults to 60)
+     */
+    public function __construct(?string $siteVerifyUrl = null, int $timeout = 60)
     {
-        if (is_null($socket)) {
-            $this->socket = new Socket();
-        }
-        if (is_null($siteVerifyUrl)) {
-            $this->siteVerifyUrl = ReCaptcha::SITE_VERIFY_URL;
-        }
+        $this->siteVerifyUrl = $siteVerifyUrl ?? ReCaptcha::SITE_VERIFY_URL;
+        $this->timeout = $timeout;
     }
 
     /**
@@ -71,37 +78,73 @@ class SocketPost implements RequestMethod
      */
     public function submit(RequestParameters $params): string
     {
+        if ($this->timeout < 0 || 1 === preg_match('/[\r\n\0]/', $this->siteVerifyUrl)) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
+
         $errno = 0;
         $errstr = '';
         $urlParsed = parse_url($this->siteVerifyUrl);
 
-        if (false === $this->socket->fsockopen('ssl://' . $urlParsed['host'], 443, $errno, $errstr, 30)) {
+        if (false === $urlParsed || !isset($urlParsed['scheme'], $urlParsed['host'], $urlParsed['path']) || 'https' !== strtolower($urlParsed['scheme'])) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
+
+        $host = $urlParsed['host'];
+        $port = $urlParsed['port'] ?? 443;
+        $requestTarget = $urlParsed['path'].(isset($urlParsed['query']) ? '?'.$urlParsed['query'] : '');
+        $hostHeader = 443 === $port ? $host : $host.':'.$port;
+
+        $handle = fsockopen('ssl://'.$host, $port, $errno, $errstr, $this->timeout);
+
+        if (false === $handle) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
+
+        if (0 !== $errno || '' !== $errstr || false === stream_set_timeout($handle, $this->timeout)) {
+            fclose($handle);
+
             return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
         }
 
         $content = $params->toQueryString();
 
-        $request = "POST " . $urlParsed['path'] . " HTTP/1.0\r\n";
-        $request .= "Host: " . $urlParsed['host'] . "\r\n";
+        $request = 'POST '.$requestTarget." HTTP/1.0\r\n";
+        $request .= 'Host: '.$hostHeader."\r\n";
         $request .= "Content-Type: application/x-www-form-urlencoded\r\n";
-        $request .= "Content-length: " . strlen($content) . "\r\n";
+        $request .= 'Content-Length: '.strlen($content)."\r\n";
         $request .= "Connection: close\r\n\r\n";
-        $request .= $content . "\r\n\r\n";
+        $request .= $content;
 
-        $this->socket->fwrite($request);
-        $response = '';
+        $totalWritten = 0;
+        $requestLength = strlen($request);
+        while ($totalWritten < $requestLength) {
+            $written = fwrite($handle, substr($request, $totalWritten));
+            if (false === $written || 0 === $written) {
+                fclose($handle);
 
-        while (!$this->socket->feof()) {
-            $response .= $this->socket->fgets(4096);
+                return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+            }
+            $totalWritten += $written;
         }
 
-        $this->socket->fclose();
+        $response = stream_get_contents($handle);
 
-        if (0 !== strpos($response, 'HTTP/1.0 200 OK')) {
+        fclose($handle);
+
+        if (!is_string($response)) {
+            $response = '';
+        }
+
+        if (1 !== preg_match('#^HTTP/1\.[01]\s+200\b#', $response)) {
             return '{"success": false, "error-codes": ["'.ReCaptcha::E_BAD_RESPONSE.'"]}';
         }
 
-        $parts = preg_split("#\n\s*\n#Uis", $response);
+        $parts = preg_split('#\r?\n\r?\n#', $response, 2);
+
+        if (!is_array($parts) || !isset($parts[1])) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_BAD_RESPONSE.'"]}';
+        }
 
         return $parts[1];
     }

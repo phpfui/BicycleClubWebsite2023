@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This is a PHP library that handles calling reCAPTCHA.
  *
  * BSD 3-Clause License
+ *
  * @copyright (c) 2019, Google Inc.
- * @link https://www.google.com/recaptcha
+ *
+ * @see https://www.google.com/recaptcha
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -45,15 +49,25 @@ use ReCaptcha\RequestParameters;
 class Post implements RequestMethod
 {
     /**
-     * Only needed if you want to override the defaults
-     *
-     * @param string $siteVerifyUrl URL for reCAPTCHA siteverify API
+     * URL for reCAPTCHA siteverify API.
      */
-    public function __construct(private ?string $siteVerifyUrl = null)
+    private string $siteVerifyUrl;
+
+    /**
+     * Timeout (in seconds) for the HTTP stream context.
+     */
+    private int $timeout;
+
+    /**
+     * Only needed if you want to override the defaults.
+     *
+     * @param null|string $siteVerifyUrl URL for reCAPTCHA siteverify API
+     * @param int         $timeout       timeout in seconds for the request (defaults to 60)
+     */
+    public function __construct(?string $siteVerifyUrl = null, int $timeout = 60)
     {
-        if (is_null($siteVerifyUrl)) {
-            $this->siteVerifyUrl = ReCaptcha::SITE_VERIFY_URL;
-        }
+        $this->siteVerifyUrl = $siteVerifyUrl ?? ReCaptcha::SITE_VERIFY_URL;
+        $this->timeout = $timeout;
     }
 
     /**
@@ -65,22 +79,44 @@ class Post implements RequestMethod
      */
     public function submit(RequestParameters $params): string
     {
+        if ($this->timeout < 0) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        }
+
         $options = [
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true,
+            ],
             'http' => [
                 'header' => "Content-type: application/x-www-form-urlencoded\r\n",
                 'method' => 'POST',
                 'content' => $params->toQueryString(),
-                // Force the peer to validate (not needed in 5.6.0+, but still works)
-                'verify_peer' => true,
+                'timeout' => $this->timeout,
+                'ignore_errors' => true,
             ],
         ];
         $context = stream_context_create($options);
         $response = file_get_contents($this->siteVerifyUrl, false, $context);
 
-        if ($response) {
-            return $response;
+        if (!is_string($response)) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
         }
 
-        return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';
+        $headers = http_get_last_response_headers();
+        $statusLine = null;
+        if (is_array($headers)) {
+            foreach ($headers as $header) {
+                if (str_starts_with($header, 'HTTP/')) {
+                    $statusLine = $header;
+                }
+            }
+        }
+
+        if (null !== $statusLine && 1 !== preg_match('#^HTTP/\d+\.\d+\s+200\b#', $statusLine)) {
+            return '{"success": false, "error-codes": ["'.ReCaptcha::E_BAD_RESPONSE.'"]}';
+        }
+
+        return $response;
     }
 }

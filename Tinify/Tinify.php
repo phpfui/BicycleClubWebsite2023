@@ -2,100 +2,154 @@
 
 namespace Tinify;
 
-const VERSION = '1.6.1';
+const VERSION = "1.7.1";
 
-class Tinify
-{
-	private static $appIdentifier = null;
+class Tinify {
+    /**
+     * @var string|null API key.
+     */
+    private static $key = NULL;
 
-	private static $client = null;
+    /**
+     * @var string|null Identifier used for requests.
+     */
+    private static $appIdentifier = NULL;
 
-	private static $compressionCount = null;
+    /**
+     * @var string|null URL to the compression API.
+     */
+    private static $proxy = NULL;
 
-	private static $key = null;
+    /**
+     * @var int|null The number of compressions.
+     */
+    private static $compressionCount = NULL;
 
-	private static $proxy = null;
+    /**
+     * @var Client|null Tinify client.
+     */
+    private static $client = NULL;
 
-	public static function getClient() {
-		if (! self::$key) {
-			throw new AccountException("Provide an API key with Tinify\setKey(...)");
-		}
+    /**
+     * Sets the key and resets the client.
+     *
+     * @param string $key The API key.
+     * @return void
+     */
+    public static function setKey($key) {
+        self::$key = $key;
+        self::$client = NULL;
+    }
 
-		if (! self::$client) {
-			self::$client = new Client(self::$key, self::$appIdentifier, self::$proxy);
-		}
+    /**
+     * Sets the app identifier and resets the client.
+     *
+     * @param string $appIdentifier The app identifier.
+     * @return void
+     */
+    public static function setAppIdentifier($appIdentifier) {
+        self::$appIdentifier = $appIdentifier;
+        self::$client = NULL;
+    }
 
-		return self::$client;
-	}
+    /**
+     * Sets the proxy and resets the client.
+     *
+     * @param string $proxy URL to the proxy server.
+     * @return void
+     */
+    public static function setProxy($proxy) {
+        self::$proxy = $proxy;
+        self::$client = NULL;
+    }
 
-	public static function getCompressionCount() {
-		return self::$compressionCount;
-	}
+    /**
+     * Retrieves the compression count.
+     *
+     * @return int|null
+     */
+    public static function getCompressionCount() {
+        return self::$compressionCount;
+    }
 
-	public static function setAppIdentifier($appIdentifier) : void {
-		self::$appIdentifier = $appIdentifier;
-		self::$client = null;
-	}
+    /**
+     * Sets the compression count
+     *
+     * @param int $compressionCount
+     * @return void
+     */
+    public static function setCompressionCount($compressionCount) {
+        self::$compressionCount = $compressionCount;
+    }
 
-	public static function setClient($client) : void {
-		self::$client = $client;
-	}
+    /**
+     * Retrieves the tinify client.
+     * Will initiate a new client with the current key, identifier and proxy.
+     *
+     * @return Client
+     */
+    public static function getClient() {
+        if (!self::$key) {
+            throw new AccountException("Provide an API key with Tinify\setKey(...)");
+        }
 
-	public static function setCompressionCount($compressionCount) : void {
-		self::$compressionCount = $compressionCount;
-	}
+        if (!self::$client) {
+            self::$client = new Client(self::$key, self::$appIdentifier, self::$proxy);
+        }
 
-	public static function setKey($key) : void {
-		self::$key = $key;
-		self::$client = null;
-	}
+        return self::$client;
+    }
 
-	public static function setProxy($proxy) : void {
-		self::$proxy = $proxy;
-		self::$client = null;
-	}
+    /**
+     * Sets a new client
+     *
+     * @param Client $client
+     * @return void
+     */
+    public static function setClient($client) {
+        self::$client = $client;
+    }
 }
 
 function setKey($key) {
-	return Tinify::setKey($key);
+    Tinify::setKey($key);
 }
 
 function setAppIdentifier($appIdentifier) {
-	return Tinify::setAppIdentifier($appIdentifier);
+    Tinify::setAppIdentifier($appIdentifier);
 }
 
 function setProxy($proxy) {
-	return Tinify::setProxy($proxy);
+    Tinify::setProxy($proxy);
 }
 
 function getCompressionCount() {
-	return Tinify::getCompressionCount();
+    return Tinify::getCompressionCount();
 }
 
 function compressionCount() {
-	return Tinify::getCompressionCount();
+    return Tinify::getCompressionCount();
 }
 
 function fromFile($path) {
-	return Source::fromFile($path);
+    return Source::fromFile($path);
 }
 
 function fromBuffer($string) {
-	return Source::fromBuffer($string);
+    return Source::fromBuffer($string);
 }
 
 function fromUrl($string) {
-	return Source::fromUrl($string);
+    return Source::fromUrl($string);
 }
 
 function validate() {
-	try {
-		Tinify::getClient()->request('post', '/shrink');
-	} catch (AccountException $err) {
-		if (429 == $err->status) return true;
-
-		throw $err;
-	} catch (ClientException $err) {
-		return true;
-	}
+    try {
+        Tinify::getClient()->request("post", "/shrink");
+    } catch (AccountException $err) {
+        if ($err->status == 429) return true;
+        throw $err;
+    } catch (ClientException $err) {
+        return true;
+    }
 }

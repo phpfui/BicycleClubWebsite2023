@@ -438,7 +438,6 @@ class TinifyImage extends \App\Model\File
 
 				break;
 			}
-		@\imagedestroy($img);
 
 		return $returnValue;
 		}

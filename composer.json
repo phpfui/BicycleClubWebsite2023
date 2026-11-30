@@ -32,7 +32,7 @@
         "nxp/math-executor": "^2.3",
         "php-debugbar/php-debugbar": "^3.0",
         "php-http/discovery": "^1.19",
-        "php-http/guzzle8-adapter": "^1.0",
+        "php-http/guzzle7-adapter": "^1.0",
         "php-http/message": "^1.16",
         "phpfui/constantcontact": ">25.1",
         "phpfui/icalendar": "^1.0",

@@ -27,39 +27,14 @@ class MonthlyLeaders extends \App\Cron\BaseJob
 			$year -= 1;
 			}
 		$startDate = \App\Tools\Date::makeString($year, $month, $day);
-		$rides = $rideTable->getLeadersRides([0], $startDate, $endDate);
-		$leaderRides = [];
 
-		foreach ($rides as $ride)
-			{
-			if (! isset($leaderRides[$ride->memberId]))
-				{
-				$leaderRides[$ride->memberId] = [];
-				}
-			$leaderRides[$ride->memberId][] = $ride->rideDate;
-			}
 		$file = new \App\Tools\TempFile('monthlyLeaders');
 		$csv = new \App\Tools\CSV\FileWriter($file, download:false);
-		$csv->addHeaderRow(false);
-		$range = $startDate . ' through ' . $endDate;
-		$csv->outputRow(['Full Name', 'First Name', 'Last Name', 'Total Rides', 'Dates Led ' . $range]);
 
-		foreach ($leaderRides as $memberId => $datesLed)
-			{
-			$member = new \App\Record\Member($memberId);
-			$member->firstName = \html_entity_decode($member->firstName);
-			$member->lastName = \html_entity_decode($member->lastName);
-			$row = [$member->firstName . ' ' . $member->lastName, $member->firstName, $member->lastName,
-				\count($datesLed), ];
+		\App\Report\MonthlyLeaders::getCSV($csv, [0], $startDate, $endDate);
 
-			foreach ($datesLed as $date)
-				{
-				$row[] = $date;
-				}
-			$csv->outputRow($row);
-			}
 		unset($csv);
-		$title = $settings->value('clubAbbrev') . ' Monthly Ride Leaders ' . $range;
+		$title = $settings->value('clubAbbrev') . " Monthly Ride Leaders {$startDate} -> {$endDate}";
 		$email = new \App\Tools\EMail();
 		$email->setSubject($title);
 		$email->addAttachment($file, $fileName = \str_replace(' ', '_', $title) . '.csv');

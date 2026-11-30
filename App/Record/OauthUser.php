@@ -61,7 +61,6 @@ class OauthUser extends \App\Record\Definition\OauthUser
 	 */
 	public function setPermissions(array $permissions) : static
 		{
-		\App\Tools\Logger::get()->debug($permissions);
 		$this->permissions = \json_encode($permissions, JSON_THROW_ON_ERROR);
 
 		return $this;

@@ -12,7 +12,7 @@ class Statistics
 		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('count(distinct ride.rideId)'), 'Total Rides');
 		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('round(sum(ride.mileage))'), 'Total Distance Ridden');
 		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('round(avg(ride.mileage))'), 'Average Distance');
-		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('avg(ride.elevation)'), 'Averaged Elevation Gained');
+		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('round(avg(ride.elevation))'), 'Averaged Elevation Gained');
 		$this->rideSignupTable->addSelect(new \PHPFUI\ORM\Literal('round(avg(ride.averagePace),1)'), 'Average Speed');
 		$memberJoin = new \PHPFUI\ORM\Condition('member.memberId', new \PHPFUI\ORM\Literal('rideSignup.memberId'));
 		$this->rideSignupTable->addJoin('member', $memberJoin);
@@ -24,8 +24,8 @@ class Statistics
 	public function download() : \PHPFUI\Container
 		{
 		$button = new \PHPFUI\Button('Download ' . $this->title . ' Statistics');
-		$rideSearch = new \App\View\Ride\Search($this->page);
-		$modal = $rideSearch->getDateRangeModal($button, $this->title . ' Statistics', 'Download');
+		$rideSearch = new \App\View\Ride\QueryDialog($this->page);
+		$modal = $rideSearch->getDateRangeModal($button, $_GET, $this->title . ' Statistics', 'Download');
 		$output = new \PHPFUI\Container();
 		$output->add($button);
 

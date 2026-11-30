@@ -125,6 +125,29 @@ class Statistics extends \App\View\WWWBase implements \PHPFUI\Interfaces\NanoCla
 			}
 		}
 
+	public function ridesLedStatistics() : void
+		{
+		if ($this->page->addHeader($title = 'Rides Led Statistics'))
+			{
+			$button = new \PHPFUI\Button('Download');
+			$rideSearch = new \App\View\Ride\QueryDialog($this->page, showDistance: false, showTextSearch: false, showStartLocation: false);
+			$modal = $rideSearch->getDateRangeModal($button, $_GET, $title, 'Download');
+
+			if (! empty($_GET))
+				{
+				$startDate = $_GET['start'];
+				$endDate = $_GET['end'];
+				$csv = new \App\Tools\CSV\FileWriter("Leaders_{$startDate}_{$endDate}.csv");
+				\App\Report\MonthlyLeaders::getCSV($csv, $_GET['categories'] ?? [], $startDate, $endDate);
+				}
+			else
+				{
+				$modal->showOnPageLoad();
+				}
+			$this->page->addPageContent($button);
+			}
+		}
+
 	public function rwgps() : void
 		{
 		if ($this->page->addHeader('RWGPS Statistics'))

@@ -35,7 +35,9 @@ class Statistics
 			$riderCount = new \App\Table\RideSignup();
 			$riderCount->find($_GET);
 			$riderCount->setSelect(new \PHPFUI\ORM\Literal('count(*)'));
-			$riderCount->getWhereCondition()->and(new \PHPFUI\ORM\Condition('member.memberId', new \PHPFUI\ORM\Literal('ride.memberId')));
+			$condition = new \PHPFUI\ORM\Condition('member.memberId', new \PHPFUI\ORM\Literal('ride.memberId'));
+			$condition->and('attended', \App\Enum\RideSignup\Attended::CONFIRMED);
+			$riderCount->getWhereCondition()->and($condition);
 
 			$this->rideSignupTable->addSelect($riderCount, 'Number Of Riders');
 

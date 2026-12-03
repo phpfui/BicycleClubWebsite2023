@@ -42,11 +42,11 @@ protected $fonts;              // array of used fonts
 protected $FontFiles;          // array of font files
 protected $encodings;          // array of encodings
 protected $cmaps;              // array of ToUnicode CMaps
-protected $FontFamily;         // current font family
-protected $FontStyle;          // current font style
+public    $FontFamily;         // current font family
+public    $FontStyle;          // current font style
 protected $underline;          // underlining flag
 protected $CurrentFont;        // current font info
-protected $FontSizePt;         // current font size in points
+public    $FontSizePt;         // current font size in points
 protected $FontSize;           // current font size in user unit
 protected $DrawColor;          // commands for drawing color
 protected $FillColor;          // commands for filling color

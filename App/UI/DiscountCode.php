@@ -17,12 +17,14 @@ class DiscountCode
 
 		if (! $this->currentDiscountCode || $this->currentDiscountCode->empty())
 			{
-			if ($this->badDiscountCode)
-				{
-				$cola->add('<b>' . $this->badDiscountCode . '</b> is not a valid discount code.');
-				}
 			$cola->add(new \PHPFUI\Input\Text('discountCode'));
 			$colb->add(new \PHPFUI\Submit('Apply'));
+
+			if ($this->badDiscountCode)
+				{
+				$callout = new \PHPFUI\Callout('alert')->add('<b>' . $this->badDiscountCode . '</b> is not a valid discount code.');
+				$cola->add($callout);
+				}
 			}
 		else
 			{

@@ -38,7 +38,7 @@ class Leader extends \PDF_MC_Table
 	private int $lastLeader = 0;
 
 	/**
-	 * @var array<int,array<string,int>>
+	 * @var array<int,mixed>
 	 */
 	private array $leaders = [];
 
@@ -282,7 +282,7 @@ class Leader extends \PDF_MC_Table
 
 			foreach ($baseRow as $key => $value)
 				{
-				$count = \is_array($leader[$key]) ? \count($leader[$key]) : $leader[$key]; // @phpstan-ignore function.impossibleType
+				$count = \is_array($leader[$key]) ? \count($leader[$key]) : $leader[$key];
 				$value = (int)$count * (float)$value;
 				$total += $value;
 				$row[$key] = $value;

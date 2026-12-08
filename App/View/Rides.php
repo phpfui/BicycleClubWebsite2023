@@ -988,14 +988,9 @@ class Rides
 			$row[] = $this->graphDropDown($categoryTable->getCategoryForId($key), $this->getCategoryPaceData($key, $rides));
 			$row[] = $value;
 			$row[] = $mainRidesWithRiders[$key];
+			$row[] = \number_format($mainRidesWithRiders[$key] / $value * 100, 1) . '%';
+
 			$result = ' ';
-
-			if ($value > 0)
-				{
-				$result = \number_format($mainRidesWithRiders[$key] / $value * 100, 1);
-				}
-			$row[] = $result . '%';
-
 			if ($mainRidesWithRiders[$key] > 0)
 				{
 				$result = \number_format($mainRiderCounts[$key] / $mainRidesWithRiders[$key], 1);
@@ -1063,13 +1058,7 @@ class Rides
 			$row[] = $this->graphDropDown($this->paceTable->getPace((int)$key), $this->getPaceData((int)$key, $rides));
 			$row[] = $value;
 			$row[] = $ridesWithRiders[$key];
-			$result = ' ';
-
-			if ($value > 0)
-				{
-				$result = \number_format($ridesWithRiders[$key] / $value * 100, 1);
-				}
-			$row[] = $result . '%';
+			$row[] = \number_format($ridesWithRiders[$key] / $value * 100, 1) . '%';
 			$result = ' ';
 
 			if ($ridesWithRiders[$key] > 0)

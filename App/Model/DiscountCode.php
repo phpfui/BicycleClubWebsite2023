@@ -15,12 +15,7 @@ class DiscountCode
 		{
 		$discount = $total = 0.0;
 
-		if (! $this->discountCode)
-			{
-			return $discount;
-			}
-
-		if ($this->discountCode->empty())
+		if (! $this->discountCode || $this->discountCode->empty())
 			{
 			return $discount;
 			}

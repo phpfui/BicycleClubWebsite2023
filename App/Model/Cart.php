@@ -335,7 +335,7 @@ class Cart
 	public function getGrandTotal() : float
 		{
 		// get total without tax
-		$total = $this->total + $this->shipping + $this->getTax() + $this->discount - $this->getAppliedPoints();
+		$total = $this->total + $this->shipping + $this->getTax() - $this->discount - $this->getAppliedPoints();
 
 		if ($total < 0.0)
 			{

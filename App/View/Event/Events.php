@@ -817,7 +817,7 @@ JAVASCRIPT;
 						break;
 
 					case 'deleteEvent':
-						$event = new \App\Record\Event((int)$_POST['eventId']);
+						$event = new \App\Record\Event();
 						$event->eventId = (int)$_POST['eventId'];
 						$event->delete();
 						$this->page->setResponse($_POST['eventId']);

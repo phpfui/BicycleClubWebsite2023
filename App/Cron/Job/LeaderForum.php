@@ -48,7 +48,7 @@ class LeaderForum extends \App\Cron\BaseJob
 		foreach ($addMembers as $memberId)
 			{
 			$forumMember->memberId = $memberId;
-			$forumMember->insert();
+			$forumMember->insertOrIgnore();
 			}
 
 		if (empty($currentMembers))

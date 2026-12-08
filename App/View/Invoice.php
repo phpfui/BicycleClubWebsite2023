@@ -117,6 +117,7 @@ class Invoice
 		$view->addCustomColumn('cancel', $this->getCancelColumn(...));
 		$view->addCustomColumn('paymentDate', $this->getPaymentDate(...));
 		$view->addCustomColumn('fullfillmentDate', $this->getFullfillmentDate(...));
+		$view->addCustomColumn('totalPrice', static fn (array $invoice) : string => \number_format($invoice['totalPrice'] - $invoice['discount'], 2));
 		$view->addCustomColumn('firstName', static fn (array $invoice) : string => $customerModel->read((int)$invoice['memberId'])->firstName);
 		$view->addCustomColumn('lastName', static fn (array $invoice) : string => $customerModel->read((int)$invoice['memberId'])->lastName);
 

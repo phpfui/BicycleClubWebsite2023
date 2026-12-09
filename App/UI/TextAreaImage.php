@@ -17,6 +17,7 @@ class TextAreaImage extends \PHPFUI\Input\TextArea
 	public function htmlEditing(\PHPFUI\Interfaces\Page $page, \PHPFUI\Interfaces\HTMLEditor $model) : static
 		{
 		$model->setErrorBoxId($this->errorBox->getId());	// @phpstan-ignore-line
+		$model->updatePage($page, $this->getId());
 
 		return parent::htmlEditing($page, $model);
 		}

@@ -60,7 +60,6 @@ class Members implements \Stringable
 			$email->setHtml();
 			$settings = new \App\Table\Setting();
 			$link = $settings->value('homePage');
-			$message = \App\Tools\TextHelper::cleanUserHtml($_POST['message']) . "<p>This email was sent to all members from <a href='{$link}'>{$link}</a> by {$name} {$emailAddress} ";
 			$message = $_POST['message'] . "<p>This email was sent to all members from <a href='{$link}'>{$link}</a> by {$name} {$emailAddress} ";
 			$message .= \PHPFUI\Link::phone($phone);
 			$message .= "</p><p>You can edit your email preferences <a href='{$link}/Membership/myNotifications'>here</a>";

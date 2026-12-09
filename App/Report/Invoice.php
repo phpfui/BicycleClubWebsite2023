@@ -224,7 +224,12 @@ class Invoice extends \FPDF
 			{
 			$this->SetXY($x, $y);
 			$this->SetFont('Arial', 'B', 10);
-			$this->Cell(50, 4, 'Discount', 0, 0, 'L');
+			$discountCode = $invoice->discountCode->discountCode;
+			if ($discountCode)
+				{
+				$discountCode = " ({$discountCode})";
+				}
+			$this->Cell(50, 4, 'Discount' . $discountCode, 0, 0, 'L');
 			$this->SetFont('Arial', '', 10);
 			$this->Cell(20, 4, '$' . \number_format($invoice->discount, 2), 0, 0, 'R');
 			$y += 4;

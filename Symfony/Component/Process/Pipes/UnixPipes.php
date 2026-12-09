@@ -22,6 +22,11 @@ use Symfony\Component\Process\Process;
  */
 class UnixPipes extends AbstractPipes
 {
+    /**
+     * Stops reading a pipe once this many bytes were read, so that one piece of output stays bounded.
+     */
+    private const MAX_READ_SIZE = 1048576;
+
     public function __construct(
         private ?bool $ttyMode,
         private bool $ptyMode,
@@ -54,12 +59,10 @@ class UnixPipes extends AbstractPipes
         }
 
         if (!$this->haveReadSupport) {
-            $nullstream = fopen('/dev/null', 'c');
-
             return [
                 ['pipe', 'r'],
-                $nullstream,
-                $nullstream,
+                ['null'],
+                ['null'],
             ];
         }
 
@@ -122,7 +125,7 @@ class UnixPipes extends AbstractPipes
             do {
                 $data = @fread($pipe, self::CHUNK_SIZE);
                 $read[$type] .= $data;
-            } while (isset($data[0]) && ($close || isset($data[self::CHUNK_SIZE - 1])));
+            } while (isset($data[0]) && ($close || isset($data[self::CHUNK_SIZE - 1])) && !isset($read[$type][self::MAX_READ_SIZE - 1]));
 
             if (!isset($read[$type][0])) {
                 unset($read[$type]);

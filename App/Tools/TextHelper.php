@@ -189,8 +189,6 @@ class TextHelper extends \PHPFUI\TextHelper
 		{
 		$html = \App\Tools\TextHelper::unhtmlentities($html);
 
-		$html = \Htmlawed::filter($html, self::$options);
-
 		return self::fullyPathImages($html);
 		}
 

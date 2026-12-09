@@ -382,7 +382,7 @@ class Photo extends \App\View\WWWBase implements \PHPFUI\Interfaces\NanoClass
 			return;
 			}
 
-		$this->page->setPublic((bool)$photo->folder->public);
+		$this->page->setPublic((bool)$photo->folder->public || $photo->public);
 
 		if ($this->page->addHeader('View Photo'))
 			{

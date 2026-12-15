@@ -10,15 +10,6 @@ class TextHelper extends \PHPFUI\TextHelper
 	public static string $urlRegEx = "#(?i)\b((?:[a-z][\w-]+:(?:/{1,3}|[a-z0-9%])|www\d{0,3}[.]|[a-z0-9.\-]+[.][a-z]{2,4}/)(?:[^\s()<>]+|\(([^\s()<>]+|(\([^\s()<>]+\)))*\))+(?:\(([^\s()<>]+|(\([^\s()<>]+\)))*\)|[^\s!()\[\]{}<>'\";:.,!?]))#";
 
 	/**
-	 * @var array<string,mixed>
-	 */
-	private static array $options = [
-		'style_pass' => 1,
-		'clean_ms_char' => 2,
-		'schemes' => '*:*; src:http, https, data, blob',
-	];
-
-	/**
 	 * Truncate html text at a reasonable break point and close all
 	 * open html tags.
 	 *

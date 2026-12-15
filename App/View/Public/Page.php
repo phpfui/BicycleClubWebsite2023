@@ -59,7 +59,7 @@ class Page implements \PHPFUI\Interfaces\NanoClass
 
 		if ($method = $publicPage->method)
 			{
-			$page->addPageContent($this->{$method}($page));
+			$page->addPageContent($this->{$method}($page, $publicPage));
 			}
 
 		if ($publicPage->blogAfter)

@@ -991,6 +991,7 @@ class Rides
 			$row[] = \number_format($mainRidesWithRiders[$key] / $value * 100, 1) . '%';
 
 			$result = ' ';
+
 			if ($mainRidesWithRiders[$key] > 0)
 				{
 				$result = \number_format($mainRiderCounts[$key] / $mainRidesWithRiders[$key], 1);

@@ -4,7 +4,7 @@ namespace App\View\Public;
 
 trait PageTrait
 	{
-	public function AreaCyclingCalendar(\App\View\Page $page) : \PHPFUI\Container
+	public function AreaCyclingCalendar(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$container = new \PHPFUI\Container();
 		$container->add(new \PHPFUI\Button('Add An Event', '/Calendar/addEvent'));
@@ -15,7 +15,7 @@ trait PageTrait
 		return $container;
 		}
 
-	public function BikeShops(\App\View\Page $page) : \App\UI\Accordion
+	public function BikeShops(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\UI\Accordion
 		{
 		$getShops = static function(int $bikeShopAreaId) : \PHPFUI\Table
 			{
@@ -59,14 +59,14 @@ trait PageTrait
 		return $bikeShopAccordion;
 		}
 
-	public function Board(\App\View\Page $page) : \PHPFUI\Container
+	public function Board(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$view = new \App\View\Admin\Board($page);
 
 		return $view->publicView();
 		}
 
-	public function ClubCalendar(\App\View\Page $page) : \PHPFUI\Tabs | \PHPFUI\Table
+	public function ClubCalendar(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Tabs | \PHPFUI\Table
 		{
 		$settingTable = new \App\Table\Setting();
 		$abbrev = $settingTable->value('clubAbbrev');
@@ -78,14 +78,21 @@ trait PageTrait
 		return $view->showCalendar($model->getCalendarEntries($_GET), $_GET, $tabs);
 		}
 
-	public function ContactUs(\App\View\Page $page) : \App\View\Public\ContactUs
+	public function ContactUs(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\View\Public\ContactUs
 		{
 		$boardMemberTable = new \App\Table\BoardMember();
 
 		return new \App\View\Public\ContactUs($page, $boardMemberTable->getBoardMembers());
 		}
 
-	public function GearCalculator(\App\View\Page $page) : \PHPFUI\Container
+	public function ContentList(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\View\Content\ContentList
+		{
+		$blog = new \App\Record\Blog(['name' => $publicPage->name]);
+
+		return new \App\View\Content\ContentList($page, $blog);
+		}
+
+	public function GearCalculator(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$container = new \PHPFUI\Container();
 
@@ -96,7 +103,7 @@ trait PageTrait
 		return $container;
 		}
 
-	public function Join(\App\View\Page $page) : string | \PHPFUI\HTML5Element
+	public function Join(\App\View\Page $page, \App\Record\PublicPage $publicPage) : string | \PHPFUI\HTML5Element
 		{
 		if (! isset($_POST['ForgotPassword']) && ! $page->isDone())
 			{
@@ -108,7 +115,7 @@ trait PageTrait
 		return '';
 		}
 
-	public function LeaderInfo(\App\View\Page $page) : \PHPFUI\Container
+	public function LeaderInfo(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$container = new \PHPFUI\Container();
 		$table = new \PHPFUI\Table();
@@ -151,7 +158,7 @@ trait PageTrait
 		return $container;
 		}
 
-	public function MemberOfMonth(\App\View\Page $page) : \PHPFUI\GridX
+	public function MemberOfMonth(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\GridX
 		{
 		$memberOfMonthTable = new \App\Table\MemberOfMonth();
 		$view = new \App\View\Member\OfMonth($page);
@@ -167,7 +174,7 @@ trait PageTrait
 		return $view->display($year);
 		}
 
-	public function RideSchedule(\App\View\Page $page) : \App\UI\Accordion | \PHPFUI\Header
+	public function RideSchedule(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\UI\Accordion | \PHPFUI\Header
 		{
 		$ridesView = new \App\View\Rides($page);
 
@@ -180,14 +187,14 @@ trait PageTrait
 		return $ridesView->schedule($rideTable->upcomingRides($limit), showNoLeader:$showNoLeader);
 		}
 
-	public function Store(\App\View\Page $page) : \PHPFUI\Container
+	public function Store(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$storeView = new \App\View\Store($page);
 
 		return $storeView->shop(new \App\Model\Cart());
 		}
 
-	public function UpcomingClubEvents(\App\View\Page $page) : \App\UI\Accordion | \PHPFUI\Header
+	public function UpcomingClubEvents(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\UI\Accordion | \PHPFUI\Header
 		{
 		$view = new \App\View\Event\Events($page);
 		$eventTable = new \App\Table\Event();

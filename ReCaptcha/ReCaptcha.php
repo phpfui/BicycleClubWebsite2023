@@ -49,7 +49,7 @@ class ReCaptcha
      *
      * @var string
      */
-    public const VERSION = 'php_2.2.0';
+    public const VERSION = 'php_2.3.0';
 
     /**
      * URL for reCAPTCHA siteverify API.
@@ -181,6 +181,16 @@ class ReCaptcha
         } else {
             $this->requestMethod = new RequestMethod\Post();
         }
+    }
+
+    /**
+     * Keep the secret out of var_dump() and print_r() output.
+     *
+     * @return array<mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['secret' => new \SensitiveParameterValue($this->secret)] + get_object_vars($this);
     }
 
     /**

@@ -91,13 +91,30 @@ class Post implements RequestMethod
             'http' => [
                 'header' => "Content-type: application/x-www-form-urlencoded\r\n",
                 'method' => 'POST',
+                // A 307 or 308 would re-send the body, which carries the secret, to wherever the redirect points.
+                'follow_location' => 0,
                 'content' => $params->toQueryString(),
                 'timeout' => $this->timeout,
                 'ignore_errors' => true,
             ],
         ];
         $context = stream_context_create($options);
-        $response = file_get_contents($this->siteVerifyUrl, false, $context);
+
+        // A failed request raises a warning, which applications commonly convert into an exception.
+        // Anything else, such as a deprecation, still goes to the handler that was already installed.
+        $previous = set_error_handler(static function (int $level, string $message, string $file, int $line) use (&$previous): bool {
+            if (0 !== ($level & (E_WARNING | E_NOTICE))) {
+                return true;
+            }
+
+            return is_callable($previous) && false !== $previous($level, $message, $file, $line);
+        });
+
+        try {
+            $response = file_get_contents($this->siteVerifyUrl, false, $context);
+        } finally {
+            restore_error_handler();
+        }
 
         if (!is_string($response)) {
             return '{"success": false, "error-codes": ["'.ReCaptcha::E_CONNECTION_FAILED.'"]}';

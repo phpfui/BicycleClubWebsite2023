@@ -225,6 +225,7 @@ class Invoice extends \FPDF
 			$this->SetXY($x, $y);
 			$this->SetFont('Arial', 'B', 10);
 			$discountCode = $invoice->discountCode->discountCode;
+
 			if ($discountCode)
 				{
 				$discountCode = " ({$discountCode})";

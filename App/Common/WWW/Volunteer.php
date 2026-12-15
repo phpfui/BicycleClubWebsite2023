@@ -164,8 +164,8 @@ class Volunteer extends \App\View\WWWBase implements \PHPFUI\Interfaces\NanoClas
 		{
 		if ($this->page->addHeader('My Assignments'))
 			{
-			$volunteerJobShiftTable = new \App\Table\VolunteerJobShift();
 			$view = new \App\View\Volunteer\JobShifts($this->page);
+			$volunteerJobShiftTable = new \App\Table\VolunteerJobShift();
 			$jobs = $volunteerJobShiftTable->getJobsForMember(\App\Model\Session::getSignedInMemberId());
 			$hr = '';
 

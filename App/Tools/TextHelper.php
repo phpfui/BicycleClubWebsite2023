@@ -208,9 +208,6 @@ class TextHelper extends \PHPFUI\TextHelper
 		$html = \str_ireplace(['&quot;', '&ldquo;', '&OpenCurlyDoubleQuote;', '&rdquo;', '&rdquor;', '&CloseCurlyDoubleQuote;'], '"', $html);
 		$html = \str_ireplace(['&apos;', '&lsquo;', '&OpenCurlyQuote;', '&rsquo;', '&rsquor;', '&CloseCurlyQuote;'], "'", $html);
 		$html = \str_ireplace('<p>&nbsp;</p>', '', $html);
-
-		$html = \Htmlawed::filter($html, self::$options);
-
 		$html = \str_ireplace('<br />', '<br>', $html);
 		$html = \str_replace('<br data-mce-bogus="1" />', '<br data-mce-bogus="1">', $html);
 

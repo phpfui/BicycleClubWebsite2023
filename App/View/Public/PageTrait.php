@@ -167,11 +167,11 @@ trait PageTrait
 		return $view->view($MOM, '');
 		}
 
-	public function Newsletters(\App\View\Page $page, int $year = 0) : \PHPFUI\Container
+	public function Newsletters(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \PHPFUI\Container
 		{
 		$view = new \App\View\Newsletter($page);
 
-		return $view->display($year);
+		return $view->display(0);
 		}
 
 	public function RideSchedule(\App\View\Page $page, \App\Record\PublicPage $publicPage) : \App\UI\Accordion | \PHPFUI\Header

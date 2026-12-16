@@ -53,7 +53,7 @@ class ContentList implements \Stringable
 			$view->addCustomColumn('del', $deleter->columnCallback(...));
 			$deleteColumn['del'] = 'Delete';
 			}
-		$view->setSearchColumns($headers)->setHeaders(\array_merge($headers, $deleteColumn))->setSortableColumns($headers);
+		$view->setSortableColumns(\array_keys($headers))->setSearchColumns($headers)->setHeaders(\array_merge($headers, $deleteColumn));
 
 		return $view;
 		}

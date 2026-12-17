@@ -743,12 +743,18 @@ abstract class Record extends DataObject
 			elseif (\array_key_exists($field, $this->current))
 				{
 				// don't touch nulls if allowed by the field or the primary key
-				if (null === $this->current[$field])
+				$currentValue = $this->current[$field];
+				if (null === $currentValue)
 					{
 					if ($row->nullable || \in_array($field, static::$primaryKeys))
 						{
 						continue;
 						}
+					}
+
+				if (empty($currentValue) && \in_array(static::$fields[$field]->sqlType, ['timestamp', 'date', 'time', 'datetime']))
+					{
+					$this->current[$field] = null;
 					}
 
 				switch ($row->phpType)
@@ -859,6 +865,7 @@ abstract class Record extends DataObject
 		$this->clean();
 		$table = static::$table;
 
+		$this->correctTypes();
 		$sql = "~INSERT~ into `{$table}` (";
 		$values = [];
 		$whereInput = $input = [];
